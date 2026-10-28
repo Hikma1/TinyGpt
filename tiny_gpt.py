@@ -51,7 +51,7 @@ class TinyGPT(nn.Module):
         positions = torch.arange(seq_length, device=token_ids.device)
         x = x + self.position_embedding(positions)
 
-        # True means attention to that future position is blocked.
+      
         mask = torch.triu(
             torch.ones(
                 seq_length, seq_length,
@@ -70,7 +70,7 @@ class TinyGPT(nn.Module):
         return self.lm_head(x)
 
 
-# ---------------- DATA ----------------
+# -------- DATA ------
 def get_batch(data, batch_size=BATCH_SIZE):
     starts = torch.randint(
         len(data) - CONTEXT_LENGTH - 1, (batch_size,)
@@ -166,7 +166,10 @@ def main():
         for _ in range(100):
             context = ids[:, -CONTEXT_LENGTH:]
             logits = reloaded_model(context)
-            next_id = logits[:, -1, :].argmax(dim=-1, keepdim=True)
+            next_id = torch.multinomial(
+    torch.softmax(logits[:, -1, :] / 0.8, dim=-1),
+    num_samples=1
+)
             ids = torch.cat([ids, next_id], dim=1)
 
     print(tokenizer.decode(ids[0].tolist()))

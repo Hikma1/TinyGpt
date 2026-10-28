@@ -107,9 +107,9 @@ def main():
 
     model = TinyGPT()
     criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.AdamW(
-        model.parameters(), lr=LEARNING_RATE
-    )
+    optimizer = torch.optim.Adam(
+    model.parameters(), lr=LEARNING_RATE
+)
 
     print("Training TinyGPT from random initialization...")
     print("Parameters:", sum(p.numel() for p in model.parameters()))

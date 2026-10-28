@@ -47,124 +47,116 @@ Text is tokenized using the GPT-2 tokenizer through `tiktoken`. The model is tra
 
 ## Training
 
-The model is trained using the AdamW optimizer and cross-entropy loss. Training starts from random initialization.
+The model is trained from random initialization using the Adam optimizer and cross-entropy loss. The training objective is next-token prediction.
 
-The current experiment uses 100 training steps and a learning rate of 0.0003.
+The current experiment uses 100 training steps, a learning rate of `0.0003`, a batch size of 4, and a context length of 64 tokens.
 
 ### Training Results
 
 | Metric | Result |
 |---|---:|
-| Train loss at step 1 | 11.0420 |
-| Train loss at step 100 | 10.0599 |
-| Validation loss at step 100 | 10.0147 |
+| Training loss at step 1 | 11.0711 |
+| Training loss at step 100 | 9.9889 |
+| Validation loss at step 100 | 10.0407 |
 | Training steps | 100 |
+| Learning rate | 0.0003 |
+| Optimizer | Adam |
 | Trainable parameters | 3,277,361 |
 
-The decreasing loss indicates that the model is learning from the training data. However, the generated text is still largely incoherent, showing that the current training run is insufficient for producing reliable, meaningful language.
+Both training and validation loss decreased during the experiment, indicating that the model learned from the dataset. However, the generated text remains largely incoherent because the model is small and has undergone only limited training.
 
-## Text Generation
+## Text Generation and Sample Outputs
 
-After training, the model checkpoint is saved and reloaded for inference. Given a prompt such as `First Citizen:`, the model generates additional tokens using next-token sampling.
+After training, the model saves its weights and configuration to `tiny_gpt_checkpoint.pt`. The separate `generate.py` script loads this checkpoint and generates text without retraining.
 
-The current model produces experimental text rather than consistently coherent Shakespeare-style dialogue.
+The following are excerpts from actual generation runs:
+
+**Sample 1 — Prompt: `First Citizen:`**
+
+```text
+First Citizen: tutorials excuses interfere Registrycrime025 Richmondafort Champions BoltonoreAndOnline...
+```
+
+**Sample 2 — Prompt: `To be or not to be`**
+
+```text
+To be or not to beees Italian Altern assured Row metblogspot Hind McGCF Hailifle Reward...
+```
+
+**Sample 3 — Prompt: `ROMEO:`**
+
+```text
+ROMEO:kies fuelslittle is unmrnaltPearTimes Billboard coffersouncingsaw Collins keeping pleasure...
+```
+
+These examples demonstrate that the model can generate text from different prompts. However, the outputs are not consistently coherent or grammatically meaningful. This is a limitation of the current training run rather than evidence of a production-ready language model.
 
 ## Project Files
 
-- `tiny_gpt.py` — Model architecture, training, evaluation, checkpoint saving, reloading, and text generation.
-- `prepare_data.py` — Dataset preparation and tokenization.
+- `prepare_data.py` — Loads the local Shakespeare text using the Hugging Face Datasets library, tokenizes the text, creates training and validation splits, and checks batch correctness.
+- `tiny_gpt.py` — Defines the Transformer architecture, training and evaluation loops, checkpoint saving, and sample generation.
+- `generate.py` — Loads the saved checkpoint and performs inference without retraining.
+- `app.py` — Provides the Streamlit user interface.
 - `input.txt` — Shakespeare text dataset.
-- `tokenized_data.pt` — Tokenized training and validation data.
-- `tiny_gpt_checkpoint.pt` — Saved model checkpoint.
+- `tokenized_data.pt` — Saved training and validation token IDs.
+- `tiny_gpt_checkpoint.pt` — Saved model weights and configuration.
+- `README.md` — Project documentation.
 
 ## How to Run
 
 ### 1. Install dependencies
 
 ```bash
-pip install torch tiktoken datasets
+pip install torch tiktoken datasets streamlit
 ```
 
 ### 2. Prepare the dataset
 
-Ensure `input.txt` is present in the project directory, then run:
+Ensure `input.txt` is in the project directory, then run:
 
 ```bash
 python prepare_data.py
 ```
 
-### 3. Train the model and generate a sample
+This prepares the tokenized data and performs tokenizer and batch checks.
+
+### 3. Train the model
 
 ```bash
 python tiny_gpt.py
 ```
 
-The script trains the model, reports losses, saves the checkpoint, reloads it, and generates a text sample.
-## Frontend and Backend
+This trains the model, reports training and validation losses, saves the checkpoint, and generates a sample.
 
-### Frontend
-
-The project includes an interactive web interface built with **Streamlit**. Users can enter a text prompt, select the number of tokens to generate, and view the generated continuation directly in their browser.
-
-Frontend features:
-- Text input for custom prompts.
-- Adjustable generation length.
-- Generate button to start text generation.
-- Display of the generated continuation.
-- A note explaining the experimental nature and limitations of the model.
-
-### Backend
-
-The backend logic is implemented in Python using **PyTorch** and `tiktoken`. It is integrated into the Streamlit application rather than running as a separate API server.
-
-The backend:
-1. Loads the saved model checkpoint (`tiny_gpt_checkpoint.pt`).
-2. Restores the TinyGPT architecture and trained weights.
-3. Tokenizes the user's prompt using the GPT-2 tokenizer.
-4. Passes the tokens through the model to predict subsequent tokens.
-5. Samples new tokens until the selected generation length is reached.
-6. Decodes the generated tokens into readable text and returns the result to the interface.
-
-### Application Architecture
-
-The application follows this workflow:
-
-**User → Streamlit Interface → Python Inference Logic → TinyGPT Model → Generated Text → Streamlit Interface**
-
-The model is loaded from the saved checkpoint for inference, so users do not need to retrain it every time they use the application.
-
-### Running the Web Application
-
-Install Streamlit:
+### 4. Generate text without retraining
 
 ```bash
-pip install streamlit
+python generate.py --prompt "First Citizen:" --tokens 50
 ```
 
-Start the application from the project directory:
+You can change the prompt and the number of generated tokens.
+
+### 5. Run the web interface
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Open the local URL printed in the terminal, usually `http://localhost:8501`, to interact with Tiny GPT.
+Open the local URL printed in the terminal, usually `http://localhost:8501`, to use the application.
 
 ## Limitations
 
-- The model is small and trained for only 100 steps in the current experiment.
-- The model has not learned to generate consistently coherent text.
-- The GPT-2 tokenizer vocabulary is much larger than the amount of text the model sees during training.
-- The model is trained on a limited dataset and does not have the capabilities of a large pretrained language model.
-- Text generation quality depends on training duration, model capacity, and the sampling method.
+- The model has only been trained for 100 steps.
+- Generated text is largely incoherent and does not consistently resemble meaningful Shakespearean dialogue.
+- The GPT-2 tokenizer vocabulary is large relative to the training performed in this experiment.
+- The dataset is limited in size and domain.
+- Text quality depends on training duration, model capacity, and the generation strategy.
+- The current web application uses Streamlit with integrated Python inference logic; it does not provide a separate FastAPI, Flask, or Django API server.
 
 ## Future Improvements
 
-- Increase training steps and monitor validation loss.
-- Experiment with context length, embedding dimension, and model architecture.
-- Improve text generation and sampling.
-- Build a simple interactive interface using Streamlit.
-- Add controls for the prompt and the number of tokens to generate.
-
-## Conclusion
-
-This project provides a practical introduction to building a GPT-style language model from scratch. Although the current model produces limited text quality, it demonstrates the main components of a decoder-only Transformer, the next-token prediction objective, model training, evaluation, checkpointing, and inference.
+- Train for more steps and monitor validation loss.
+- Experiment with model dimensions and context length.
+- Improve generation strategies and evaluate output quality.
+- Add automated tests for tokenizer round-trips, shifted targets, vocabulary bounds, and checkpoint loading.
+- If required by the assignment, implement a separate FastAPI, Flask, or Django API with a frontend that calls the API.

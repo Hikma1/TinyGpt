@@ -100,6 +100,54 @@ python tiny_gpt.py
 ```
 
 The script trains the model, reports losses, saves the checkpoint, reloads it, and generates a text sample.
+## Frontend and Backend
+
+### Frontend
+
+The project includes an interactive web interface built with **Streamlit**. Users can enter a text prompt, select the number of tokens to generate, and view the generated continuation directly in their browser.
+
+Frontend features:
+- Text input for custom prompts.
+- Adjustable generation length.
+- Generate button to start text generation.
+- Display of the generated continuation.
+- A note explaining the experimental nature and limitations of the model.
+
+### Backend
+
+The backend logic is implemented in Python using **PyTorch** and `tiktoken`. It is integrated into the Streamlit application rather than running as a separate API server.
+
+The backend:
+1. Loads the saved model checkpoint (`tiny_gpt_checkpoint.pt`).
+2. Restores the TinyGPT architecture and trained weights.
+3. Tokenizes the user's prompt using the GPT-2 tokenizer.
+4. Passes the tokens through the model to predict subsequent tokens.
+5. Samples new tokens until the selected generation length is reached.
+6. Decodes the generated tokens into readable text and returns the result to the interface.
+
+### Application Architecture
+
+The application follows this workflow:
+
+**User → Streamlit Interface → Python Inference Logic → TinyGPT Model → Generated Text → Streamlit Interface**
+
+The model is loaded from the saved checkpoint for inference, so users do not need to retrain it every time they use the application.
+
+### Running the Web Application
+
+Install Streamlit:
+
+```bash
+pip install streamlit
+```
+
+Start the application from the project directory:
+
+```bash
+python -m streamlit run app.py
+```
+
+Open the local URL printed in the terminal, usually `http://localhost:8501`, to interact with Tiny GPT.
 
 ## Limitations
 
